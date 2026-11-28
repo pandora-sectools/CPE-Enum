@@ -1,0 +1,4 @@
+use super::*;use clap::Parser;
+#[test] fn adoption_preserves_cve_and_limits(){let mut s=Search::parse_from(["cpe-enum","--cve","CVE-2024-1234","--max-pages","0","--max-results","7"]);adopt(&mut s,"cpe:2.3:a:vendor:product:1:*:*:*:*:*:*:*").unwrap();assert_eq!(s.cve.as_deref(),Some("CVE-2024-1234"));assert_eq!(s.max_pages,0);assert_eq!(s.max_results,7);}
+#[test] fn invalid_adoption_is_atomic(){let mut s=Search::parse_from(["cpe-enum","--product","datatables"]);let old=s.clone();assert!(adopt(&mut s,"invalid").is_err());assert_eq!(s,old);}
+#[test] fn view_rejects_unresolved_criteria_without_network(){let mut n=Nvd::new().unwrap();for args in [vec!["cpe-enum"],vec!["cpe-enum","--vendor","vendor","--product","$product$"]]{let s=Search::parse_from(args);assert!(view(&s,&mut n).unwrap_err().to_string().contains("concrete vendor and product"));}}

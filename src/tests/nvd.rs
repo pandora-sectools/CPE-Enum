@@ -1,0 +1,4 @@
+use super::*;use serde_json::json;use std::collections::BTreeSet;
+#[test] fn vulnerable_ids_nested_and_unique(){let data=json!([{"nodes":[{"cpeMatch":[{"vulnerable":true,"matchCriteriaId":"A"},{"vulnerable":false,"matchCriteriaId":"B"},{"vulnerable":true,"matchCriteriaId":"A"}]}]}]);let mut ids=BTreeSet::new();vulnerable_ids(&data,&mut ids);assert_eq!(ids,BTreeSet::from(["A".to_owned()]));}
+#[test] fn negated_nodes_excluded(){let data=json!({"nodes":[{"negate":true,"cpeMatch":[{"vulnerable":true,"matchCriteriaId":"A"}]},{"cpeMatch":[{"vulnerable":true,"matchCriteriaId":"B"}]}]});let mut ids=BTreeSet::new();vulnerable_ids(&data,&mut ids);assert_eq!(ids,BTreeSet::from(["B".to_owned()]));}
+#[test] fn missing_ids_and_empty_data(){let mut ids=BTreeSet::new();for data in [json!(null),json!([]),json!({"vulnerable":true}),json!({"matchCriteriaId":"A"})]{vulnerable_ids(&data,&mut ids);}assert!(ids.is_empty());}
